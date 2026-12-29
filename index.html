@@ -1048,8 +1048,8 @@ function makeAudio() {
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
   const suits = G.hero.suits.map(s => ({ c: rgb(s.coat), t: rgb(s.trim), g: rgb(s.glow), boy: s.boy, skin: s.skin && rgb(s.skin), hair: s.hair && rgb(s.hair), brim: s.brim && rgb(s.brim), shoe: s.shoe && rgb(s.shoe) }));
 
-  let gl, R, dead = false;
-  function start3d() { gl = cv.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }) || cv.getContext('experimental-webgl'); if (!gl) { dead = true; return; } R = makeRenderer(gl, G, L); pics(); }
+  let gl, R, dead = false, why = '';
+  function start3d() { gl = cv.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }) || cv.getContext('webgl') || cv.getContext('webgl2') || cv.getContext('experimental-webgl'); if (!gl) { dead = true; return; } R = makeRenderer(gl, G, L); pics(); }
   // his photos go onto the sign and the banner; the banner also gets his best time
   function pics() { for (const n of ['billboard', 'banner']) { const im = $('pic-' + n), go = () => { if (R) try { const w = n === 'billboard' ? 1024 : 512, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = 512; x.drawImage(im, 0, 0, w, 512); if (n === 'banner') { x.setTransform(1, 0, 0, 0.8, 0, 0); x.textAlign = 'center'; x.fillStyle = '#fff8e6'; x.font = '800 40px Tektur, sans-serif'; x.fillText(save.best ? 'Best time ' + fmt(save.best) : 'Best time: not set yet', 256, 588, 440); } R.setPic(n, w, 512, new Uint8Array(x.getImageData(0, 0, w, 512).data.buffer)); } catch (e) { } }; if (im.complete && im.naturalWidth) go(); else im.onload = go; } }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); R = null; if (mode === 'play') pause(); });
@@ -1207,7 +1207,7 @@ function makeAudio() {
 
   document.querySelector('#home h1').textContent = G.title; au.mute(save.mute); if (save.suit >= suits.length || (G.hero.suits[save.suit].locked && !save.stars.every(Boolean))) save.suit = 0;
   newRun(); show('home'); homeText();
-  try { start3d(); } catch (e) { dead = true; } if (dead) { $('say').textContent = "This browser can't draw the 3D world. Try Safari or Chrome."; $('go').hidden = true; }
+  try { start3d(); } catch (e) { dead = true; why = String(e && e.message || e).slice(0, 160); } if (dead) { $('say').textContent = why ? 'The 3D world could not start: ' + why : '3D drawing is switched off in this browser. Try Safari or Chrome on a phone or tablet.'; $('go').hidden = true; }
   if (document.fonts && document.fonts.load) document.fonts.load('800 40px Tektur').then(pics, () => { });
   if (typeof window !== 'undefined') window.__game = { get S() { return S; }, L, get mode() { return mode; }, inp, keyd, tch, cam, au, save, tick, get R() { return R; } };
   requestAnimationFrame(tick);
