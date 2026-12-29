@@ -684,7 +684,7 @@ const VS = `attribute vec3 p;attribute vec2 u;attribute vec4 c;attribute vec4 n;
 uniform mat4 M;uniform vec3 eye;uniform float wave,time;varying vec2 U;varying vec4 C;varying vec3 W,N;varying vec3 L;
 void main(){vec3 a=p;if(wave>0.)a.y+=(sin(a.x*.23+time*.7+a.z*.31)+sin(a.x*.11-time*.45+a.z*.17))*.45*wave;W=a;U=u;C=c;N=n.xyz;
 L=vec3(q.x,q.y*max(dot(n.xyz,vec3(.42,.72,.55)),0.),.5+.5*n.y);gl_Position=M*vec4(a,1.);}`;
-const FS = `precision mediump float;varying vec2 U;varying vec4 C;varying vec3 W,N;varying vec3 L;uniform sampler2D T;uniform highp vec3 eye;
+const FS = `precision highp float;varying vec2 U;varying vec4 C;varying vec3 W,N;varying vec3 L;uniform sampler2D T;uniform vec3 eye;
 uniform vec3 fogc,fogl,sun,amb,gnd,tint;uniform float flash,alpha,fog0,fog1;uniform vec4 lp[4];uniform vec3 lc[4];
 void main(){vec4 t=texture2D(T,U);vec3 b=C.rgb*t.r*1.25;float e=max(C.a,t.g);
 vec3 l=mix(gnd,amb,L.z)*L.x+sun*L.y*(.35+.65*L.x)+flash*vec3(.55,.7,.9)*(.4+.6*L.z);
@@ -693,8 +693,8 @@ vec3 o=mix(b*l,C.rgb*(.75+.5*t.r),e)*tint;float f=clamp((eye.z-W.z-fog0)/(fog1-f
 vec3 fc=mix(fogl,fogc,clamp((W.y-eye.y+10.)/26.,0.,1.));f=max(f,.85*clamp((-1.5-W.y)/7.,0.,1.));
 gl_FragColor=vec4(mix(o,fc,f*(1.-.5*e)),alpha);}`;
 const GV = `attribute vec3 p;attribute vec2 u;attribute vec4 c;uniform mat4 M;varying vec2 U;varying vec4 C;void main(){U=u;C=c;gl_Position=M*vec4(p,1.);}`;
-const GF = `precision mediump float;varying vec2 U;varying vec4 C;void main(){float a=max(0.,1.-length(U));a*=a;gl_FragColor=vec4(C.rgb*a*C.a,1.);}`;
-const PF = `precision mediump float;varying vec2 U;varying vec4 C;uniform sampler2D T;uniform vec3 fc;uniform float lit,fg;void main(){vec3 o=texture2D(T,U).rgb*C.rgb*lit;gl_FragColor=vec4(mix(o,fc,fg),1.);}`;
+const GF = `precision highp float;varying vec2 U;varying vec4 C;void main(){float a=max(0.,1.-length(U));a*=a;gl_FragColor=vec4(C.rgb*a*C.a,1.);}`;
+const PF = `precision highp float;varying vec2 U;varying vec4 C;uniform sampler2D T;uniform vec3 fc;uniform float lit,fg;void main(){vec3 o=texture2D(T,U).rgb*C.rgb*lit;gl_FragColor=vec4(mix(o,fc,fg),1.);}`;
 const SV = `attribute vec2 p;varying vec2 P;void main(){P=p;gl_Position=vec4(p,.9999,1.);}`;
 const SF = `precision highp float;varying vec2 P;uniform vec3 a,b,c;uniform float time,flash,asp,storm;uniform vec2 cam;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*37.);}
